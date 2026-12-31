@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.clasp.json
+node_modules/
+dist/
+.openai/
+*.zip
