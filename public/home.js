@@ -1,7 +1,7 @@
 function updateHero(){ $('#triptitle').textContent=tripMeta.title;$('#hero-title').textContent=tripMeta.title;$('#hero-info').textContent=[tripMeta.start&&tripMeta.end?tripMeta.start+' — '+tripMeta.end:'日期待設定',tripMeta.country].filter(Boolean).join(' · ');$('#hero-tz').textContent=tripMeta.timezone||'Asia/Taipei';const target=Date.parse(tripMeta.start),end=Date.parse(tripMeta.end)+86400000,now=Date.now();$('#countdown').textContent=!Number.isFinite(target)?'日期待設定':now<target?'距離出發 '+Math.ceil((target-now)/86400000)+' 天':now<end?'旅行進行中':'旅程已結束';}
 function applyTripMetadata(){
  days=tripMeta.days||[];shops=tripMeta.shops||[];prep=tripMeta.prep||[];packingItems=tripMeta.packing||[];
- updateHero();if(tab==='itinerary')renderDay();if(tab==='transport')renderTransport();if(tab==='expenses'&&!draft)renderExpenses();if(tab==='shopping'||tab==='prep')renderChecks(tab);if(tab==='packing')renderPacking();
+ updateHero();if(tab==='itinerary')renderDay();if(tab==='transport')renderTransport();if(tab==='expenses'&&!draft&&!memberPanel)renderExpenses();if(tab==='shopping'||tab==='prep')renderChecks(tab);if(tab==='packing')renderPacking();
 }
 function showHome(){
  $('#tripview').classList.add('hidden');$('#lockview').classList.add('hidden');$('.bottom').classList.add('hidden');$('#homeview').classList.remove('hidden');$('#homebtn').classList.add('hidden');

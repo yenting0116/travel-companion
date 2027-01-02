@@ -23,3 +23,9 @@ assert.ok(call('sample-trip',keyA,[{opId:'del',type:'expense',id:'e1',value:null
 assert.equal(a.sheets.Expenses.getLastRow(),1);assert.equal(b.sheets.Expenses.getLastRow(),2);
 assert.equal(call('sample-trip',keyB).ok,false);assert.ok(!JSON.stringify(call('sample-trip',keyA)).includes(keyA));assert.ok(!JSON.stringify(call('sample-trip',keyA)).includes('private-master'));
 console.log('PASS: master/private projection, per-trip key isolation, idempotent retry, independent travel data and decimals, deletion & settlement');
+const archived={opId:'archive-m1',type:'member',id:'m1',deleted:false,value:{id:'m1',name:'A',active:false}};
+assert.ok(call('sample-trip',keyA,[archived]).ok);
+assert.equal(call('sample-trip',keyA).records.find(x=>x.type==='member'&&x.id==='m1').value.active,false);
+assert.ok(call('sample-trip',keyA,[{...archived,opId:'restore-m1',value:{...archived.value,active:true}}]).ok);
+assert.equal(call('sample-trip',keyA).records.find(x=>x.type==='member'&&x.id==='m1').value.active,true);
+console.log('PASS: existing API preserves inactive member and restoration across sync');

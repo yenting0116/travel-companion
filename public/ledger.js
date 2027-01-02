@@ -22,5 +22,10 @@ function settle(expenses,members,currency){
  const transfers=[];let i=0,j=0;while(i<debt.length&&j<credit.length){const n=Math.min(debt[i].n,credit[j].n);transfers.push({from:debt[i].id,to:credit[j].id,amount:n});debt[i].n-=n;credit[j].n-=n;if(!debt[i].n)i++;if(!credit[j].n)j++}
  return {balances,transfers};
 }
-const api={equal,adjust,validate,settle,digits,major,parse};if(typeof module!=='undefined')module.exports=api;else root.Ledger=api;
+// Stored members override the initial roster; inactive members retain their IDs for historical expenses.
+function mergeMembers(defaults,stored){const map=new Map((defaults||[]).map(m=>[m.id,m]));for(const m of stored||[])map.set(m.id,m);return [...map.values()];}
+const activeMembers=members=>members.filter(m=>m.active!==false);
+function referencedMembers(expenses){return new Set(expenses.flatMap(e=>[e.payer,...e.splits.map(s=>s.id)]));}
+function historicalMembers(members,expenses){const referenced=referencedMembers(expenses);return members.filter(m=>m.active!==false||referenced.has(m.id));}
+const api={equal,adjust,validate,settle,digits,major,parse,mergeMembers,activeMembers,referencedMembers,historicalMembers};if(typeof module!=='undefined')module.exports=api;else root.Ledger=api;
 })(globalThis);

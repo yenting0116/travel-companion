@@ -20,3 +20,11 @@ for(let i=0;i<1000;i++){const total=Math.floor(Math.random()*1e5),n=2+Math.floor
 console.log('PASS: equal split, sequential adjustment, rounding, invalid inputs, independent dual-currency settlements, 1,000 randomized checks');
 
 assert.equal(L.parse('12.34','USD'),1234);assert.equal(L.major(1234,'USD'),12.34);assert.throws(()=>L.parse('1.1','JPY'));
+
+// Active roster excludes deleted members; historical participants retain their identity/balance.
+const roster=L.mergeMembers(members,[{id:'b',name:'B',active:false},{id:'d',name:'D',active:false}]);
+assert.deepEqual(L.activeMembers(roster).map(m=>m.id),['a','c']);
+assert.deepEqual(L.historicalMembers(roster,rows).map(m=>m.id),['a','b','c']);
+assert.deepEqual(L.settle(rows,L.historicalMembers(roster,rows),'JPY').balances,{a:6000,b:-2000,c:-4000});
+assert.deepEqual(L.activeMembers(L.mergeMembers(roster,[{id:'b',name:'B',active:true}])).map(m=>m.id),['a','b','c']);
+console.log('PASS: inactive members, historical settlement, and restoration');
